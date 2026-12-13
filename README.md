@@ -1,0 +1,37 @@
+# match-ai-sandbox
+
+A small, deterministic football match simulation in C++20, for experimenting with match AI.
+11 v 11, both teams AI-controlled, 60 Hz movement and physics, decisions 4 times a second.
+
+> Work in progress, built in phases (see [Roadmap](#roadmap)).
+
+## Build
+
+Needs CMake 3.24+ and a C++20 compiler (Clang, GCC or MSVC).
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/masim --seed 42                         # 10 minutes of match: final hash + stats (JSON)
+./build/masim --seed 42 --ticks 3600 --events   # event log
+./build/masim --seed 42 --hash-every 600        # state hash every 10 s (for cross-platform diffs)
+```
+
+## What's in it
+
+- **Fixed timestep:** `Match::step()` advances exactly 1/60 s. Brains decide every 15 ticks, and straight away after a change of possession.
+- **Ball physics:** gravity, quadratic air drag, bounce with restitution, rolling resistance.
+- **Steering:** arrive (braking near the target), separation from team-mates, interception: run to where the ball *will be*, using the same ball physics to predict its path.
+- **Team shape:** 4-4-2 slots that push up, squeeze and slide with the ball.
+- **Contests:** dribbling, tackles, first touch, keepers who catch in their box, restarts (throw-ins, corners, goal kicks).
+- **Deterministic:** seeded PCG32, no FMA contraction or fast-math, and no libm transcendentals in the sim (own `sin`/`cos`/`exp`). An FNV-1a hash of the full state is the check: same seed → same hash.
+
+## Roadmap
+
+1. Core sim (fixed tick, physics, steering, shape) and a headless runner ✅
+2. Agent AI: flat `decide()`, then a refactor into state machines, utility scoring and a goalkeeper behaviour tree
+3. Debug viewer (Dear ImGui)
+4. Determinism across compilers and OSes, checked in CI
+5. Tests, sanitizers, static analysis, formatting
+6. WebAssembly build and a batch-run statistics script
+7. Write-up

@@ -1,0 +1,70 @@
+// Headless runner: simulate a match and print its hash and stats.
+//   masim --seed 42 --ticks 36000                 final hash + stats as one JSON line
+//   masim --seed 42 --ticks 3600 --hash-every 600  "tick hash" lines (for cross-platform diffs)
+//   masim --seed 42 --events                       event log
+#include <cinttypes>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
+#include "ai/flat_brain.h"
+#include "sim/match.h"
+
+using namespace masim;
+
+namespace {
+
+const Brain* brainByName(const std::string& n) {
+  static const FlatBrain flat;
+  if (n == "flat") return &flat;
+  std::fprintf(stderr, "unknown brain '%s'\n", n.c_str());
+  std::exit(2);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::uint64_t seed = 1;
+  int ticks = 10 * 60 * kHz;   // ten minutes of match time
+  int hashEvery = 0;
+  bool events = false;
+  std::string home = "flat", away = "flat";
+  for (int i = 1; i < argc; ++i) {
+    const char* a = argv[i];
+    auto next = [&]() -> const char* {
+      if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", a); std::exit(2); }
+      return argv[++i];
+    };
+    if (!std::strcmp(a, "--seed")) seed = std::strtoull(next(), nullptr, 10);
+    else if (!std::strcmp(a, "--ticks")) ticks = std::atoi(next());
+    else if (!std::strcmp(a, "--hash-every")) hashEvery = std::atoi(next());
+    else if (!std::strcmp(a, "--events")) events = true;
+    else if (!std::strcmp(a, "--home")) home = next();
+    else if (!std::strcmp(a, "--away")) away = next();
+    else { std::fprintf(stderr, "usage: masim [--seed N] [--ticks N] [--hash-every N] [--events] [--home B] [--away B]\n"); return 2; }
+  }
+
+  Match m(seed, brainByName(home), brainByName(away));
+  for (int t = 0; t < ticks; ++t) {
+    m.step();
+    if (events) {
+      for (const Event& e : m.drainEvents()) std::printf("%7d %-12s a=%d b=%d\n", e.tick, eventName(e.type), e.a, e.b);
+    } else {
+      m.drainEvents();
+    }
+    if (hashEvery > 0 && m.state().tick % hashEvery == 0) std::printf("%d %016" PRIx64 "\n", m.state().tick, m.hash());
+  }
+
+  const Stats& st = m.state().stats;
+  auto pct = [](int a, int b) { return b > 0 ? 100.0 * a / b : 0.0; };
+  const int poss = st.possession[0] + st.possession[1];
+  std::printf("{\"seed\":%" PRIu64 ",\"ticks\":%d,\"home\":\"%s\",\"away\":\"%s\",\"hash\":\"%016" PRIx64 "\","
+              "\"goals\":[%d,%d],\"shots\":[%d,%d],\"on_target\":[%d,%d],\"passes\":[%d,%d],\"pass_pct\":[%.1f,%.1f],"
+              "\"tackles\":[%d,%d],\"possession\":[%.1f,%.1f]}\n",
+              seed, ticks, home.c_str(), away.c_str(), m.hash(), st.goals[0], st.goals[1], st.shots[0], st.shots[1],
+              st.onTarget[0], st.onTarget[1], st.passes[0], st.passes[1], pct(st.passesDone[0], st.passes[0]),
+              pct(st.passesDone[1], st.passes[1]), st.tackles[0], st.tackles[1], pct(st.possession[0], poss),
+              pct(st.possession[1], poss));
+  return 0;
+}

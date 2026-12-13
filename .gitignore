@@ -1,0 +1,9 @@
+build/
+build-*/
+.cache/
+out/
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc
