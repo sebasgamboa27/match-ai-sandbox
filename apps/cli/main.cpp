@@ -9,6 +9,7 @@
 #include <string>
 
 #include "ai/flat_brain.h"
+#include "ai/utility_brain.h"
 #include "sim/match.h"
 
 using namespace masim;
@@ -17,7 +18,9 @@ namespace {
 
 const Brain* brainByName(const std::string& n) {
   static const FlatBrain flat;
+  static const UtilityBrain utility;
   if (n == "flat") return &flat;
+  if (n == "utility") return &utility;
   std::fprintf(stderr, "unknown brain '%s'\n", n.c_str());
   std::exit(2);
 }
@@ -30,7 +33,7 @@ int main(int argc, char** argv) {
   int hashEvery = 0;
   int traceEvery = 0;
   bool events = false;
-  std::string home = "flat", away = "flat";
+  std::string home = "utility", away = "utility";
   for (int i = 1; i < argc; ++i) {
     const char* a = argv[i];
     auto next = [&]() -> const char* {

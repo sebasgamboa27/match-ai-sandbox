@@ -27,6 +27,10 @@ add_library(masim_core
   src/sim/match.cpp
   src/ai/view.cpp
   src/ai/flat_brain.cpp
+  src/ai/fsm.cpp
+  src/ai/evaluate.cpp
+  src/ai/keeper_bt.cpp
+  src/ai/utility_brain.cpp
 )
 target_include_directories(masim_core PUBLIC src)
 target_link_libraries(masim_core PUBLIC masim_flags)

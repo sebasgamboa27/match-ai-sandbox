@@ -13,6 +13,7 @@ Needs CMake 3.24+ and a C++20 compiler (Clang, GCC or MSVC).
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ./build/masim --seed 42                         # 10 minutes of match: final hash + stats (JSON)
+./build/masim --seed 42 --home utility --away flat   # pit the two brains against each other
 ./build/masim --seed 42 --ticks 3600 --events   # event log
 ./build/masim --seed 42 --hash-every 600        # state hash every 10 s (for cross-platform diffs)
 ```
@@ -29,7 +30,7 @@ cmake --build build -j
 ## Roadmap
 
 1. Core sim (fixed tick, physics, steering, shape) and a headless runner ✅
-2. Agent AI: flat `decide()`, then a refactor into state machines, utility scoring and a goalkeeper behaviour tree
+2. Agent AI: flat `decide()`, then a refactor into state machines, utility scoring and a goalkeeper behaviour tree ✅ ([write-up](docs/refactor.md))
 3. Debug viewer (Dear ImGui)
 4. Determinism across compilers and OSes, checked in CI
 5. Tests, sanitizers, static analysis, formatting
