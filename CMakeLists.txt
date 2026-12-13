@@ -37,3 +37,36 @@ target_link_libraries(masim_core PUBLIC masim_flags)
 
 add_executable(masim apps/cli/main.cpp)
 target_link_libraries(masim PRIVATE masim_core)
+
+# ---------------------------------------------------------------------------
+# Debug viewer: SDL2 + OpenGL 3 + Dear ImGui (fetched at configure time)
+# ---------------------------------------------------------------------------
+option(MASIM_BUILD_VIEWER "Build the Dear ImGui debug viewer (needs SDL2)" ON)
+if(MASIM_BUILD_VIEWER)
+  include(FetchContent)
+  FetchContent_Declare(imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.91.6
+    GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(imgui)
+
+  add_library(imgui_lib STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp)
+  target_include_directories(imgui_lib PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+  if(EMSCRIPTEN)
+    target_compile_options(imgui_lib PUBLIC -sUSE_SDL=2)
+    target_link_options(imgui_lib PUBLIC -sUSE_SDL=2 -sUSE_WEBGL2=1 -sMIN_WEBGL_VERSION=2 -sFULL_ES3=1)
+  else()
+    find_package(SDL2 REQUIRED CONFIG)
+    find_package(OpenGL REQUIRED)
+    target_link_libraries(imgui_lib PUBLIC SDL2::SDL2 OpenGL::GL)
+  endif()
+
+  add_executable(masim_viewer apps/viewer/main.cpp apps/viewer/viewer.cpp)
+  target_link_libraries(masim_viewer PRIVATE masim_core imgui_lib)
+endif()

@@ -132,6 +132,15 @@ void Match::decide() {
   }
 }
 
+void Match::inspect() {
+  for (int t = 0; t < 2; ++t) {
+    std::array<Intent, kPerTeam> scratch{};
+    for (int i = 0; i < kPerTeam; ++i) scratch[idx(i)] = s_.players[idx(t * kPerTeam + i)].intent;
+    debug_[idx(t)] = TeamDebug{};
+    if (brains_[idx(t)]) brains_[idx(t)]->decide(s_, t, scratch, debug_[idx(t)]);
+  }
+}
+
 void Match::act(Player& p) {
   const Action a = p.intent.action;
   if (a != Action::Pass && a != Action::Shoot && a != Action::Clear) return;

@@ -74,6 +74,9 @@ class Match {
   const TeamDebug& debug(int team) const { return debug_[static_cast<std::size_t>(team)]; }
   std::vector<Event> drainEvents();
   void setBrains(const Brain* home, const Brain* away) { brains_ = {home, away}; }
+  const Brain* brain(int team) const { return brains_[static_cast<std::size_t>(team)]; }
+  /// Re-run the brains on the current state to refresh debug(), without changing anything.
+  void inspect();
 
  private:
   void setupPlayers();

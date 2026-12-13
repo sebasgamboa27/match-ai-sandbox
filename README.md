@@ -18,6 +18,20 @@ cmake --build build -j
 ./build/masim --seed 42 --hash-every 600        # state hash every 10 s (for cross-platform diffs)
 ```
 
+## Debug viewer
+
+![Debug viewer: pitch-control map, AI states, utility scores and the keeper's behaviour tree](docs/img/viewer.png)
+
+```bash
+./build/masim_viewer --seed 42      # needs SDL2 (brew install sdl2 / apt install libsdl2-dev)
+```
+
+- Every player's state (hold shape, support, press, cover, mark, …), their steering target, and the ball's predicted path.
+- Click a player to see their utility scores. The keeper panel shows the behaviour tree: which nodes ran and which passed or failed.
+- **Pitch control:** for every 2.5 m cell, which team could get there first.
+- Pause, single-step, 0.25×–4× speed, and a replay scrubber. Scrubbing restores the nearest snapshot (every 5 s) and re-simulates, which only works because the sim is deterministic.
+- `--capture N --every K --out dir` renders N frames, K ticks apart, to PPM files (for GIFs) and quits.
+
 ## What's in it
 
 - **Fixed timestep:** `Match::step()` advances exactly 1/60 s. Brains decide every 15 ticks, and straight away after a change of possession.
@@ -31,7 +45,7 @@ cmake --build build -j
 
 1. Core sim (fixed tick, physics, steering, shape) and a headless runner ✅
 2. Agent AI: flat `decide()`, then a refactor into state machines, utility scoring and a goalkeeper behaviour tree ✅ ([write-up](docs/refactor.md))
-3. Debug viewer (Dear ImGui)
+3. Debug viewer (Dear ImGui) ✅
 4. Determinism across compilers and OSes, checked in CI
 5. Tests, sanitizers, static analysis, formatting
 6. WebAssembly build and a batch-run statistics script
