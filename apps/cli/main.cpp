@@ -28,6 +28,7 @@ int main(int argc, char** argv) {
   std::uint64_t seed = 1;
   int ticks = 10 * 60 * kHz;   // ten minutes of match time
   int hashEvery = 0;
+  int traceEvery = 0;
   bool events = false;
   std::string home = "flat", away = "flat";
   for (int i = 1; i < argc; ++i) {
@@ -40,9 +41,10 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(a, "--ticks")) ticks = std::atoi(next());
     else if (!std::strcmp(a, "--hash-every")) hashEvery = std::atoi(next());
     else if (!std::strcmp(a, "--events")) events = true;
+    else if (!std::strcmp(a, "--trace")) traceEvery = std::atoi(next());
     else if (!std::strcmp(a, "--home")) home = next();
     else if (!std::strcmp(a, "--away")) away = next();
-    else { std::fprintf(stderr, "usage: masim [--seed N] [--ticks N] [--hash-every N] [--events] [--home B] [--away B]\n"); return 2; }
+    else { std::fprintf(stderr, "usage: masim [--seed N] [--ticks N] [--hash-every N] [--events] [--trace N] [--home B] [--away B]\n"); return 2; }
   }
 
   Match m(seed, brainByName(home), brainByName(away));
@@ -54,6 +56,15 @@ int main(int argc, char** argv) {
       m.drainEvents();
     }
     if (hashEvery > 0 && m.state().tick % hashEvery == 0) std::printf("%d %016" PRIx64 "\n", m.state().tick, m.hash());
+    if (traceEvery > 0 && m.state().tick % traceEvery == 0) {
+      const MatchState& st = m.state();
+      const int o = st.ball.owner;
+      std::printf("t=%6d phase=%d ball=(%5.1f,%5.1f,%4.1f) v=%5.1f owner=%3d", st.tick, static_cast<int>(st.phase), st.ball.pos.x,
+                  st.ball.pos.y, st.ball.pos.z, len(st.ball.vel), o);
+      if (o >= 0) std::printf(" team=%d state=%s", st.players[static_cast<std::size_t>(o)].team,
+                              m.debug(st.players[static_cast<std::size_t>(o)].team).players[static_cast<std::size_t>(st.players[static_cast<std::size_t>(o)].slot)].state);
+      std::printf("\n");
+    }
   }
 
   const Stats& st = m.state().stats;

@@ -182,8 +182,19 @@ void Match::kick(Player& p) {
 void Match::move() {
   std::array<Vec2, kPlayers> desired{};
   std::array<Vec2, kPlayers> push{};
+  // pursuit with interception: chasers re-aim at where the ball will be, every tick
+  std::array<Vec3, 180> pred{};
+  const bool loose = s_.ball.owner < 0 && s_.phase != Phase::Goal;
+  if (loose) predictBall(s_.ball, static_cast<int>(pred.size()), pred.data());
   for (const Player& p : s_.players) {
-    desired[idx(p.id)] = arriveVelocity(p, p.intent.target, p.intent.speed);
+    if (loose && p.intent.chase) {
+      const Intercept it = interceptBall(p, pred.data(), static_cast<int>(pred.size()));
+      const Vec2 d = it.point - p.pos;
+      const double l = len(d);
+      desired[idx(p.id)] = l > 1e-6 ? d * (p.maxSpeed * dm::min(1.0, l / 0.8) / l) : Vec2{};
+    } else {
+      desired[idx(p.id)] = arriveVelocity(p, p.intent.target, p.intent.speed);
+    }
     push[idx(p.id)] = separation(p, s_.players);
   }
   for (Player& p : s_.players) {

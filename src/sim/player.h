@@ -24,6 +24,7 @@ struct Intent {
   double kickSpeed = 0.0;  // horizontal speed for the kick, m/s
   double kickLift = 0.0;   // initial vertical speed, m/s
   int passTo = -1;         // intended receiver (stats + receiver behaviour)
+  bool chase = false;      // re-aim at the ball's predicted intercept point every tick
   std::uint8_t state = 0;  // brain-defined state id (FSM), kept on the player between decisions
   int ref = -1;            // brain-defined reference (e.g. who I'm marking)
 
