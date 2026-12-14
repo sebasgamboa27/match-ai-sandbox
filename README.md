@@ -1,13 +1,20 @@
 # match-ai-sandbox
 
+[![ci](https://github.com/sebasgamboa27/match-ai-sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/sebasgamboa27/match-ai-sandbox/actions/workflows/ci.yml)
+
 A small, deterministic football match simulation in C++20, for experimenting with match AI.
 11 v 11, both teams AI-controlled, 60 Hz movement and physics, decisions 4 times a second.
 
-> Work in progress, built in phases (see [Roadmap](#roadmap)).
+![The debug viewer during a shot: states, targets, the ball's path and the keeper's behaviour tree switching to "save line"](docs/img/viewer.gif)
+
+- **AI:** per-player state machines chosen by utility scores, greedy press/cover/mark assignment, and a behaviour tree for the goalkeeper. It grew out of a deliberately flat `if/else` brain, which is kept for comparison. → [docs/refactor.md](docs/refactor.md)
+- **Deterministic:** identical state hashes with GCC, Clang, MSVC and Apple Clang, on x86-64 and ARM64, and in WebAssembly, checked in CI. → [docs/determinism.md](docs/determinism.md)
+- **Tooling:** a Dear ImGui debug viewer (utility bars, behaviour-tree trace, pitch control, replay scrubber), a headless CLI, a batch runner with an HTML report, and tests under ASan/UBSan, clang-tidy and clang-format.
+- **Design notes and trade-offs:** [docs/architecture.md](docs/architecture.md)
 
 ## Build
 
-Needs CMake 3.24+ and a C++20 compiler (Clang, GCC or MSVC).
+Needs CMake 3.25+ and a C++20 compiler (Clang, GCC or MSVC). Dear ImGui and Catch2 are fetched by CMake; the viewer needs SDL2.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -20,7 +27,7 @@ cmake --build build -j
 
 ## Debug viewer
 
-![Debug viewer: pitch-control map, AI states, utility scores and the keeper's behaviour tree](docs/img/viewer.png)
+![Debug viewer with the pitch-control map on and a player's utility scores open](docs/img/viewer.png)
 
 ```bash
 ./build/masim_viewer --seed 42      # needs SDL2 (brew install sdl2 / apt install libsdl2-dev)
@@ -30,7 +37,7 @@ cmake --build build -j
 - Click a player to see their utility scores. The keeper panel shows the behaviour tree: which nodes ran and which passed or failed.
 - **Pitch control:** for every 2.5 m cell, which team could get there first.
 - Pause, single-step, 0.25×–4× speed, and a replay scrubber. Scrubbing restores the nearest snapshot (every 5 s) and re-simulates, which only works because the sim is deterministic.
-- `--capture N --every K --out dir` renders N frames, K ticks apart, to PPM files (for GIFs) and quits.
+- `--start T` fast-forwards T ticks; `--capture N --every K --out dir` renders N frames, K ticks apart, to PPM files (for GIFs) and quits. The GIF above is `--seed 1 --start 300 --capture 150 --every 4 --select 0`.
 
 ## Tests
 
@@ -83,6 +90,6 @@ Runs seeded matches in parallel (1,000 ten-minute matches take ~15 s on 10 cores
 4. Determinism across compilers and OSes, checked in CI ✅ ([how](docs/determinism.md))
 5. Tests, sanitizers, static analysis, formatting ✅
 6. WebAssembly build and a batch-run statistics script ✅
-7. Write-up
+7. Write-up ✅ ([architecture and trade-offs](docs/architecture.md))
 
 Not done: an optional Unity/C# viewer that plays back replay files.

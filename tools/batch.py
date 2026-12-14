@@ -156,7 +156,7 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "results.csv", "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["seed", "home", "away", "hash"] + [f"{k}_{s}" for k in FIELDS for s in ("home", "away")])
         for r in results:
             w.writerow([r["seed"], r["home"], r["away"], r["hash"]] + [r[k][i] for k in FIELDS for i in (0, 1)])

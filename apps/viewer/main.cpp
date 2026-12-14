@@ -1,6 +1,7 @@
 // Viewer entry point: SDL2 window + OpenGL 3 (WebGL 2 under Emscripten) + Dear ImGui.
 //   masim_viewer [--seed N]
 //   masim_viewer --seed N --capture 150 --every 4 --out frames/   render 150 frames, 4 ticks apart, as PPM files, then quit
+//   masim_viewer --seed N --start 300                              fast-forward 300 ticks first
 #include <SDL.h>
 
 #include <cstdio>
@@ -135,6 +136,7 @@ int run(int argc, char** argv) {
   App app;
   int width = 1600, height = 900;
   int select = -1;
+  int start = 0;
   bool control = false;
   for (int i = 1; i < argc; ++i) {
     auto next = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
@@ -151,6 +153,8 @@ int run(int argc, char** argv) {
       height = static_cast<int>(parseInt(next()));
     } else if (!std::strcmp(argv[i], "--select"))
       select = static_cast<int>(parseInt(next()));
+    else if (!std::strcmp(argv[i], "--start"))
+      start = static_cast<int>(parseInt(next()));
     else if (!std::strcmp(argv[i], "--control"))
       control = true;
   }
@@ -192,6 +196,7 @@ int run(int argc, char** argv) {
 
   masim::viewer::Viewer viewer(seed);
   viewer.select(select);
+  viewer.advance(start);
   viewer.layers().control = control;
   app.viewer = &viewer;
   app.last = SDL_GetPerformanceCounter();
