@@ -99,4 +99,10 @@ if(MASIM_BUILD_VIEWER)
 
   add_executable(masim_viewer apps/viewer/main.cpp apps/viewer/viewer.cpp)
   target_link_libraries(masim_viewer PRIVATE masim_core imgui_lib)
+  if(EMSCRIPTEN)
+    # web build: masim_viewer.html + .js + .wasm, with a full-window page shell
+    set_target_properties(masim_viewer PROPERTIES SUFFIX ".html")
+    target_link_options(masim_viewer PRIVATE -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web
+      --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html)
+  endif()
 endif()

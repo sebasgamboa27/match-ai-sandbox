@@ -99,3 +99,24 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
       - name: clang-tidy
         run: git ls-files 'src/*.cpp' 'apps/*.cpp' | xargs clang-tidy -p build --quiet
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: mymindstorm/setup-emsdk@v14
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_VIEWER=OFF -DMASIM_BUILD_TESTS=OFF
+      - run: cmake --build build -j 4 --target masim
+      - run: emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_TESTS=OFF
+      - run: cmake --build build-wasm -j 4
+      - name: WebAssembly simulates the same matches as native
+        run: |
+          for s in 1 2 3 4 5; do
+            ./build/masim --seed $s --ticks 7200 --hash-every 300 | grep -v '^{' > native.txt
+            node build-wasm/masim.js --seed $s --ticks 7200 --hash-every 300 | grep -v '^{' > wasm.txt
+            cmp native.txt wasm.txt || { echo "::error::seed $s differs between native and WebAssembly"; diff native.txt wasm.txt | head; exit 1; }
+          done
+          echo "Native and WebAssembly agree on all 5 seeds."

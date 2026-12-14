@@ -8,7 +8,7 @@ reports possible. `Match::hash()` (FNV-1a over every field of the state) is the 
 
 - `tests/determinism_test.cpp`: two runs agree on every tick; snapshot + restore + re-simulate equals running straight through; and golden hashes for fixed seeds.
 - **CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) builds with GCC and Clang on Linux x86-64, MSVC on Windows and Apple Clang on macOS (arm64). It runs five seeded matches on each and writes a hash every 5 s of match time. A final job fails if any platform's list differs.
-- The WebAssembly build (`web/`) runs the same matches in the browser. Its hashes are compared too (see the README).
+- **WebAssembly:** CI also builds the CLI with Emscripten, runs it under Node, and checks its hash trace equals the native one.
 
 ## The pitfalls, and what this code does about each
 

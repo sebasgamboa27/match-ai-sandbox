@@ -45,6 +45,27 @@ cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DMASIM_SANITIZE=ON   # saniti
 git ls-files '*.cpp' '*.h' | xargs clang-format -i                       # format
 ```
 
+## In the browser (WebAssembly)
+
+The viewer compiles to WebAssembly unchanged: SDL2 and WebGL 2 via Emscripten, with the same simulation code.
+
+```bash
+emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_TESTS=OFF
+cmake --build build-wasm
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build-wasm   # open /masim_viewer.html
+node build-wasm/masim.js --seed 42                                    # the CLI, in WebAssembly
+```
+
+WebAssembly and native produce identical state hashes (checked in CI). `.github/workflows/pages.yml` can publish the web viewer with GitHub Pages; it only runs when started by hand.
+
+## Batch statistics
+
+```bash
+python3 tools/batch.py --masim build/masim --matches 1000 --out docs/batch
+```
+
+Runs seeded matches in parallel (1,000 ten-minute matches take ~15 s on 10 cores) and writes `results.csv`, `summary.md` and an HTML report with charts. Current numbers: [docs/batch/summary.md](docs/batch/summary.md). Utility AI wins 86% of its matches against the flat brain and loses 1%.
+
 ## What's in it
 
 - **Fixed timestep:** `Match::step()` advances exactly 1/60 s. Brains decide every 15 ticks, and straight away after a change of possession.
@@ -61,5 +82,7 @@ git ls-files '*.cpp' '*.h' | xargs clang-format -i                       # forma
 3. Debug viewer (Dear ImGui) ✅
 4. Determinism across compilers and OSes, checked in CI ✅ ([how](docs/determinism.md))
 5. Tests, sanitizers, static analysis, formatting ✅
-6. WebAssembly build and a batch-run statistics script
+6. WebAssembly build and a batch-run statistics script ✅
 7. Write-up
+
+Not done: an optional Unity/C# viewer that plays back replay files.

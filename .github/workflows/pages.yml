@@ -1,0 +1,37 @@
+# Builds the WebAssembly viewer and publishes it with GitHub Pages.
+# Manual only (Actions tab -> pages -> Run workflow), and it needs Pages enabled for this repo
+# with "GitHub Actions" as the source. Nothing is published until both are done.
+name: pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: mymindstorm/setup-emsdk@v14
+      - run: emcmake cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_TESTS=OFF
+      - run: cmake --build build-wasm -j 4 --target masim_viewer
+      - run: |
+          mkdir -p site
+          cp build-wasm/masim_viewer.html site/index.html
+          cp build-wasm/masim_viewer.js build-wasm/masim_viewer.wasm site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

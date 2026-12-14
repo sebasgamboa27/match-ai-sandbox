@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>match-ai-sandbox · debug viewer</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #120816; }
+    canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+    #status { position: fixed; inset: 0; display: grid; place-items: center; color: #dcaacb; font: 14px ui-monospace, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <div id="status">Loading the match engine…</div>
+  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+  <script>
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      setStatus: function (t) { var s = document.getElementById('status'); if (!s) return; if (t) s.textContent = t; else s.remove(); },
+      onRuntimeInitialized: function () { var s = document.getElementById('status'); if (s) s.remove(); },
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

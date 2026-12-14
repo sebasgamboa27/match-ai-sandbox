@@ -70,4 +70,7 @@ Averages over seeds 1–12, ten minutes of match time each (`masim --home A --aw
 | utility vs utility | 87% / 84% | 6.2 / 4.3 | 4.6 / 3.9 | 53 / 47 |
 | **utility vs flat** | **86%** / 66% | **8.0** / 0.3 | 6.2 / 0.3 | **87** / 13 |
 
-Utility beat flat 2.7–0.0 on average in the head-to-head. `tools/batch.py` reproduces this over as many seeds as you like.
+Utility beat flat 2.7–0.0 on average in the head-to-head.
+
+Over **1,000 matches** (`python3 tools/batch.py --matches 1000`, see [`docs/batch/summary.md`](batch/summary.md)),
+utility won 86% of 500 head-to-heads, drew 13% and lost 1%, with 88% pass completion to flat's 66%.

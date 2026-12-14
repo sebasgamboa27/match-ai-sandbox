@@ -65,6 +65,14 @@ void frame(void* arg) {
     if (ev.type == SDL_QUIT) app.running = false;
     if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_CLOSE) app.running = false;
   }
+#ifdef __EMSCRIPTEN__
+  // follow the browser window size
+  const int cw = EM_ASM_INT({ return window.innerWidth; });
+  const int ch = EM_ASM_INT({ return window.innerHeight; });
+  int ww = 0, wh = 0;
+  SDL_GetWindowSize(app.window, &ww, &wh);
+  if (cw != ww || ch != wh) SDL_SetWindowSize(app.window, cw, ch);
+#endif
   const Uint64 now = SDL_GetPerformanceCounter();
   const double dt = static_cast<double>(now - app.last) / static_cast<double>(SDL_GetPerformanceFrequency());
   app.last = now;
