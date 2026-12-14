@@ -38,7 +38,12 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-CI builds with GCC and Clang (Linux), MSVC (Windows) and Apple Clang (macOS), runs the tests, then checks that all four simulate the same five matches to the same state hash every 5 s.
+CI builds with GCC and Clang (Linux), MSVC (Windows) and Apple Clang (macOS) with warnings as errors, runs the tests, then checks that all four simulate the same five matches to the same state hash every 5 s. It also runs the tests and a full match under AddressSanitizer + UndefinedBehaviorSanitizer, and checks clang-format and clang-tidy (configs in `.clang-format` / `.clang-tidy`).
+
+```bash
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DMASIM_SANITIZE=ON   # sanitizer build
+git ls-files '*.cpp' '*.h' | xargs clang-format -i                       # format
+```
 
 ## What's in it
 
@@ -55,6 +60,6 @@ CI builds with GCC and Clang (Linux), MSVC (Windows) and Apple Clang (macOS), ru
 2. Agent AI: flat `decide()`, then a refactor into state machines, utility scoring and a goalkeeper behaviour tree ✅ ([write-up](docs/refactor.md))
 3. Debug viewer (Dear ImGui) ✅
 4. Determinism across compilers and OSes, checked in CI ✅ ([how](docs/determinism.md))
-5. Tests, sanitizers, static analysis, formatting
+5. Tests, sanitizers, static analysis, formatting ✅
 6. WebAssembly build and a batch-run statistics script
 7. Write-up

@@ -9,7 +9,7 @@ namespace masim {
 /// 4-4-2 base positions for a team attacking towards x = 105 (team 0). Team 1 is mirrored.
 struct SlotDef {
   Vec2 base;
-  Role role;
+  Role role = Role::MID;
 };
 extern const std::array<SlotDef, kPerTeam> kFormation;
 
@@ -21,4 +21,4 @@ Vec2 toTeam(int team, Vec2 p);
 /// vertically when defending.
 Vec2 shapeSlot(int team, int slot, Vec2 ball, bool inPossession);
 
-}  // namespace masim
+}   // namespace masim

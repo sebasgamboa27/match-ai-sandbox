@@ -60,4 +60,4 @@ class Viewer {
   std::deque<Event> events_;
 };
 
-}  // namespace masim::viewer
+}   // namespace masim::viewer

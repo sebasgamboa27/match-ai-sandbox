@@ -15,7 +15,7 @@ namespace masim {
 namespace {
 
 constexpr double kStick = 0.08;   // hysteresis: bonus for keeping the current state
-constexpr const char* kPassTo[kPerTeam] = {"pass to #1", "pass to #2", "pass to #3", "pass to #4", "pass to #5", "pass to #6",
+constexpr const char* kPassTo[kPerTeam] = {"pass to #1", "pass to #2", "pass to #3", "pass to #4",  "pass to #5", "pass to #6",
                                            "pass to #7", "pass to #8", "pass to #9", "pass to #10", "pass to #11"};
 
 std::uint8_t u8(St s) { return static_cast<std::uint8_t>(s); }
@@ -111,7 +111,10 @@ Intent onBall(const View& v, const Player& p, Pcg32& noise, PlayerDebug& dbg) {
 
 Intent attack(const View& v, const Player& p, Vec2 carrier, PlayerDebug& dbg) {
   const Vec2 slot = shapeSlot(v.team, p.slot, v.ball(), true);
-  const bool was = [&] { const St s = stOf(p); return s == St::Support || s == St::Run; }();
+  const bool was = [&] {
+    const St s = stOf(p);
+    return s == St::Support || s == St::Run;
+  }();
   // support: the best nearby spot that is open, has a clear lane from the ball and gains ground
   const double support = 0.55 * curve::close(dist(slot, carrier), 10.0, 32.0) * (p.role == Role::DEF ? 0.4 : 1.0);
   // run in behind: forwards, held level with the last defender (a soft offside line)
@@ -144,7 +147,10 @@ Intent attack(const View& v, const Player& p, Vec2 carrier, PlayerDebug& dbg) {
       for (int k = 0; k < kPerTeam; ++k) lane = dm::min(lane, segDist(v.theirsAt(k).pos, carrier, q));
       const double score = 0.45 * curve::rise(v.nearestOpponentDist(q), 2.0, 10.0) + 0.35 * curve::rise(lane, 0.5, 4.0) +
                            0.2 * curve::rise(v.progress(q) - v.progress(carrier), -10.0, 15.0);
-      if (score > best) { best = score; in.target = q; }
+      if (score > best) {
+        best = score;
+        in.target = q;
+      }
     }
     in.speed = 0.85;
   } else {
@@ -232,9 +238,7 @@ void defend(const View& v, Vec2 threat, int carrierId, int skip, std::array<Inte
         marked[ix(c.ref)] = true;
         break;
       }
-      default:
-        in = holdShape(v, p, false);
-        break;
+      default: in = holdShape(v, p, false); break;
     }
     out[ix(c.slot)] = in;
     dbg.players[ix(c.slot)].state = stateName(c.st);
@@ -242,7 +246,7 @@ void defend(const View& v, Vec2 threat, int carrierId, int skip, std::array<Inte
   }
 }
 
-}  // namespace
+}   // namespace
 
 void UtilityBrain::decide(const MatchState& s, int team, std::array<Intent, kPerTeam>& out, TeamDebug& dbg) const {
   const View v(s, team);
@@ -256,8 +260,10 @@ void UtilityBrain::decide(const MatchState& s, int team, std::array<Intent, kPer
 
   // 2. outfield: utility chooses a state
   int chaser = -1;
-  if (ourPass) chaser = s.pass.to;                       // the receiver meets the ball…
-  else if (v.loose && first != v.mine(0).id) chaser = first;   // …otherwise whoever gets there first
+  if (ourPass)
+    chaser = s.pass.to;   // the receiver meets the ball…
+  else if (v.loose && first != v.mine(0).id)
+    chaser = first;   // …otherwise whoever gets there first
 
   if (v.ours) {
     for (int i = 1; i < kPerTeam; ++i) {
@@ -297,4 +303,4 @@ void UtilityBrain::decide(const MatchState& s, int team, std::array<Intent, kPer
   }
 }
 
-}  // namespace masim
+}   // namespace masim

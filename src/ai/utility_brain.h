@@ -11,4 +11,4 @@ class UtilityBrain final : public Brain {
   void decide(const MatchState& s, int team, std::array<Intent, kPerTeam>& out, TeamDebug& dbg) const override;
 };
 
-}  // namespace masim
+}   // namespace masim

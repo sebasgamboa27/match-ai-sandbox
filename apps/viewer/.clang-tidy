@@ -1,0 +1,3 @@
+InheritParentConfig: true
+# IM_COL32 and friends are Dear ImGui macros with signed shifts; nothing to fix on our side.
+Checks: -bugprone-signed-bitwise

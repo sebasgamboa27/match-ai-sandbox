@@ -74,3 +74,28 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libgl1-mesa-dev
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_TESTS=OFF
       - run: cmake --build build -j 4 --target masim_viewer
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DMASIM_SANITIZE=ON -DMASIM_WERROR=ON -DMASIM_BUILD_VIEWER=OFF -DCMAKE_CXX_COMPILER=clang++
+      - run: cmake --build build -j 4
+      - run: ctest --test-dir build --output-on-failure
+      - name: A full ten-minute match under ASan + UBSan
+        run: ./build/masim --seed 3 --ticks 36000 --home utility --away flat
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install clang-format==23.1.5 clang-tidy==23.1.6
+      - name: clang-format
+        run: git ls-files 'src/*.cpp' 'src/*.h' 'apps/*.cpp' 'apps/*.h' 'tests/*.cpp' | xargs clang-format --dry-run --Werror
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libgl1-mesa-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
+      - name: clang-tidy
+        run: git ls-files 'src/*.cpp' 'apps/*.cpp' | xargs clang-tidy -p build --quiet

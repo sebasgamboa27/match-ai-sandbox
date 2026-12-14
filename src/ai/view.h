@@ -13,12 +13,16 @@ struct View {
 
   const MatchState& s;
   int team;
-  int owner;                     // ball owner id or -1
-  bool ours, theirs, loose;      // who has the ball
-  std::array<Vec3, 180> pred{};  // ball path for the next 3 s if nobody touches it
+  int owner;                      // ball owner id or -1
+  bool ours, theirs, loose;       // who has the ball
+  std::array<Vec3, 180> pred{};   // ball path for the next 3 s if nobody touches it
 
-  const Player& mine(int slot) const { return s.players[static_cast<std::size_t>(team * kPerTeam + slot)]; }
-  const Player& theirsAt(int slot) const { return s.players[static_cast<std::size_t>((1 - team) * kPerTeam + slot)]; }
+  const Player& mine(int slot) const {
+    return s.players[static_cast<std::size_t>(team) * kPerTeam + static_cast<std::size_t>(slot)];
+  }
+  const Player& theirsAt(int slot) const {
+    return s.players[static_cast<std::size_t>(1 - team) * kPerTeam + static_cast<std::size_t>(slot)];
+  }
   Vec2 ball() const { return s.ball.pos.xy(); }
   /// Centre of the goal we attack / defend.
   Vec2 attackGoal() const { return team == 0 ? Vec2{kPitchLength, 34.0} : Vec2{0.0, 34.0}; }
@@ -34,4 +38,4 @@ struct View {
   double nearestOpponentDist(Vec2 p) const;
 };
 
-}  // namespace masim
+}   // namespace masim

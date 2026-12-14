@@ -20,7 +20,10 @@ void stepBall(Ball& b);
 /// Writes up to `ticks` positions into `out` and returns how many it wrote.
 int predictBall(const Ball& b, int ticks, Vec3* out);
 
-/// Speed to roll a ground pass so it covers `distance` metres and still has `arrive` m/s left.
+/// Speed to roll a ground pass so it covers `distance` metres and still has `arrive` m/s left
+/// (exact for the rolling model: resistance + quadratic drag).
 double groundPassSpeed(double distance, double arrive);
+/// Seconds for a ball rolled at `v0` m/s to cover `distance` metres (1e9 if it stops short).
+double rollTime(double v0, double distance);
 
-}  // namespace masim
+}   // namespace masim

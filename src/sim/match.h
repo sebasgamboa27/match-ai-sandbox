@@ -40,11 +40,11 @@ struct MatchState {
   int kickoffTeam = 0;
   int restartTeam = -1;
   int possessionTeam = -1;
-  int ownSince = 0;          // tick the current owner took the ball
-  bool rethink = true;       // run the brains on the next tick (after a change of possession)
+  int ownSince = 0;      // tick the current owner took the ball
+  bool rethink = true;   // run the brains on the next tick (after a change of possession)
   std::array<Player, kPlayers> players{};
   Ball ball{};
-  Pcg32 rng{};
+  Pcg32 rng;
   Stats stats{};
   PassInFlight pass{};
 
@@ -97,4 +97,4 @@ class Match {
   std::vector<Event> events_;
 };
 
-}  // namespace masim
+}   // namespace masim

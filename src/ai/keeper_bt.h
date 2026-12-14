@@ -15,4 +15,4 @@ namespace masim {
 /// Every node it visits is written to `trace` with its result, for the viewer.
 Intent keeperBehaviour(const View& v, const Player& gk, int firstToBall, BtTrace& trace, PlayerDebug& dbg);
 
-}  // namespace masim
+}   // namespace masim

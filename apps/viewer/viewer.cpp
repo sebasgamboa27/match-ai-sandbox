@@ -4,6 +4,7 @@
 #include <cinttypes>
 #include <cmath>
 #include <cstdio>
+#include <string>
 
 #include "ai/fsm.h"
 #include "imgui.h"
@@ -13,9 +14,9 @@ namespace masim::viewer {
 
 namespace {
 
-constexpr int kSnapEvery = 300;      // ticks between scrubber snapshots (5 s)
+constexpr int kSnapEvery = 300;   // ticks between scrubber snapshots (5 s)
 constexpr float kPanelW = 390.0f;
-constexpr double kMargin = 4.0;      // metres of run-off drawn around the pitch
+constexpr double kMargin = 4.0;   // metres of run-off drawn around the pitch
 
 // colours: home = wine, away = yellow (same palette as sebasgamboa27.github.io)
 constexpr ImU32 kGrassA = IM_COL32(44, 22, 50, 255);
@@ -31,21 +32,21 @@ const char* kBrains[] = {"utility", "flat"};
 
 struct Mapper {
   ImVec2 origin;
-  float scale;
-  ImVec2 operator()(Vec2 p) const { return {origin.x + static_cast<float>(p.x) * scale, origin.y + static_cast<float>(p.y) * scale}; }
+  float scale = 1.0f;
+  ImVec2 operator()(Vec2 p) const {
+    return {origin.x + static_cast<float>(p.x) * scale, origin.y + static_cast<float>(p.y) * scale};
+  }
   float m(double metres) const { return static_cast<float>(metres) * scale; }
 };
 
-ImU32 withAlpha(ImU32 c, float a) {
-  return (c & 0x00FFFFFFu) | (static_cast<ImU32>(std::clamp(a, 0.0f, 1.0f) * 255.0f) << 24);
-}
+ImU32 withAlpha(ImU32 c, float a) { return (c & 0x00FFFFFFu) | (static_cast<ImU32>(std::clamp(a, 0.0f, 1.0f) * 255.0f) << 24); }
 
 void clock(int tick, char* buf, std::size_t n) {
   const int s = tick / kHz;
   std::snprintf(buf, n, "%02d:%02d", s / 60, s % 60);
 }
 
-}  // namespace
+}   // namespace
 
 Viewer::Viewer(std::uint64_t seed) : seed_(seed) { restart(); }
 
@@ -78,7 +79,11 @@ void Viewer::update(double dt) {
   if (paused_) return;
   acc_ += dt * speed_ * kHz;
   int n = 0;
-  while (acc_ >= 1.0 && n < 64) { stepOnce(); acc_ -= 1.0; ++n; }
+  while (acc_ >= 1.0 && n < 64) {
+    stepOnce();
+    acc_ -= 1.0;
+    ++n;
+  }
   if (n == 64) acc_ = 0.0;
 }
 
@@ -118,9 +123,10 @@ void Viewer::drawPitch() {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ImVec2 p0 = ImGui::GetCursorScreenPos();
   const ImVec2 avail = ImGui::GetContentRegionAvail();
-  const float scale = std::min(avail.x / static_cast<float>(kPitchLength + 2 * kMargin),
-                               avail.y / static_cast<float>(kPitchWidth + 2 * kMargin));
-  const ImVec2 size{static_cast<float>(kPitchLength + 2 * kMargin) * scale, static_cast<float>(kPitchWidth + 2 * kMargin) * scale};
+  const float scale =
+      std::min(avail.x / static_cast<float>(kPitchLength + 2 * kMargin), avail.y / static_cast<float>(kPitchWidth + 2 * kMargin));
+  const ImVec2 size{static_cast<float>(kPitchLength + 2 * kMargin) * scale,
+                    static_cast<float>(kPitchWidth + 2 * kMargin) * scale};
   const Mapper M{{p0.x + (avail.x - size.x) / 2 + static_cast<float>(kMargin) * scale,
                   p0.y + (avail.y - size.y) / 2 + static_cast<float>(kMargin) * scale},
                  scale};
@@ -131,8 +137,9 @@ void Viewer::drawPitch() {
   // pitch control: who would get to each spot first (time to reach at top speed)
   if (layers_.control) {
     constexpr double cell = 2.5;
-    for (double x = 0.0; x < kPitchLength; x += cell) {
-      for (double y = 0.0; y < kPitchWidth; y += cell) {
+    for (int ix = 0; ix * cell < kPitchLength; ++ix) {
+      for (int iy = 0; iy * cell < kPitchWidth; ++iy) {
+        const double x = ix * cell, y = iy * cell;
         const Vec2 q{x + cell / 2, y + cell / 2};
         double t0 = 1e9, t1 = 1e9;
         for (const Player& p : s.players) {
@@ -141,7 +148,8 @@ void Viewer::drawPitch() {
         }
         const double c = 1.0 / (1.0 + std::exp(-(t1 - t0) * 3.0));   // 1 = home controls
         const float a = static_cast<float>(std::abs(c - 0.5) * 2.0) * 0.45f;
-        dl->AddRectFilled(M({x, y}), M({std::min(x + cell, kPitchLength), std::min(y + cell, kPitchWidth)}), withAlpha(c > 0.5 ? kHome : kAway, a));
+        dl->AddRectFilled(M({x, y}), M({std::min(x + cell, kPitchLength), std::min(y + cell, kPitchWidth)}),
+                          withAlpha(c > 0.5 ? kHome : kAway, a));
       }
     }
   }
@@ -156,7 +164,8 @@ void Viewer::drawPitch() {
     dl->AddRect(M({x0, 34.0 - kBoxHalfWidth}), M({x0 + dir * kBoxDepth, 34.0 + kBoxHalfWidth}), kLine, 0.0f, 0, lw);
     dl->AddRect(M({x0, 34.0 - 9.16}), M({x0 + dir * 5.5, 34.0 + 9.16}), kLine, 0.0f, 0, lw);
     dl->AddRectFilled(M({x0 - dir * 1.5, 34.0 - kGoalHalfWidth}), M({x0, 34.0 + kGoalHalfWidth}), IM_COL32(255, 255, 255, 60));
-    dl->AddRect(M({x0 - dir * 1.5, 34.0 - kGoalHalfWidth}), M({x0, 34.0 + kGoalHalfWidth}), IM_COL32(255, 255, 255, 220), 0.0f, 0, lw * 1.5f);
+    dl->AddRect(M({x0 - dir * 1.5, 34.0 - kGoalHalfWidth}), M({x0, 34.0 + kGoalHalfWidth}), IM_COL32(255, 255, 255, 220), 0.0f, 0,
+                lw * 1.5f);
   }
 
   // ball prediction (free flight) and the pass in flight
@@ -178,7 +187,8 @@ void Viewer::drawPitch() {
     const ImVec2 c = M(p.pos);
     if (layers_.targets && (sel || selected_ < 0)) {
       const ImVec2 t = M(p.intent.target);
-      dl->AddLine(c, t, p.intent.chase ? IM_COL32(127, 212, 255, 140) : IM_COL32(255, 255, 255, sel ? 160 : 45), sel ? 2.0f : 1.0f);
+      dl->AddLine(c, t, p.intent.chase ? IM_COL32(127, 212, 255, 140) : IM_COL32(255, 255, 255, sel ? 160 : 45),
+                  sel ? 2.0f : 1.0f);
       if (p.intent.action == Action::Pass || p.intent.action == Action::Shoot || p.intent.action == Action::Clear) {
         dl->AddLine(c, M(p.intent.kickTarget), IM_COL32(255, 107, 107, 200), 2.0f);
       }
@@ -192,7 +202,8 @@ void Viewer::drawPitch() {
     char num[4];
     std::snprintf(num, sizeof num, "%d", p.slot + 1);
     const ImVec2 ts = ImGui::CalcTextSize(num);
-    const ImU32 ink = (p.team == 1 && p.role != Role::GK) || (p.team == 0 && p.role == Role::GK) ? IM_COL32(30, 10, 28, 255) : IM_COL32(255, 255, 255, 255);
+    const ImU32 ink = (p.team == 1 && p.role != Role::GK) || (p.team == 0 && p.role == Role::GK) ? IM_COL32(30, 10, 28, 255)
+                                                                                                 : IM_COL32(255, 255, 255, 255);
     dl->AddText({c.x - ts.x / 2, c.y - ts.y / 2}, ink, num);
     if (layers_.labels) {
       const char* st = match_->debug(p.team).players[static_cast<std::size_t>(p.slot)].state;
@@ -223,7 +234,10 @@ void Viewer::drawPitch() {
     int best = -1;
     double bd = 2.5;
     for (const Player& p : s.players) {
-      if (dist(p.pos, w) < bd) { bd = dist(p.pos, w); best = p.id; }
+      if (dist(p.pos, w) < bd) {
+        bd = dist(p.pos, w);
+        best = p.id;
+      }
     }
     selected_ = best;
   }
@@ -247,7 +261,10 @@ void Viewer::drawControlPanel() {
   if (ImGui::Button(paused_ ? "Play" : "Pause", {70, 0})) paused_ = !paused_;
   ImGui::SameLine();
   ImGui::BeginDisabled(!paused_);
-  if (ImGui::Button("Step")) { stepOnce(); match_->inspect(); }
+  if (ImGui::Button("Step")) {
+    stepOnce();
+    match_->inspect();
+  }
   ImGui::EndDisabled();
   for (double sp : {0.25, 0.5, 1.0, 2.0, 4.0}) {
     ImGui::SameLine();
@@ -271,11 +288,16 @@ void Viewer::drawControlPanel() {
   if (ImGui::BeginTable("stats", 3, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_RowBg)) {
     auto row = [](const char* name, int a, int b) {
       ImGui::TableNextRow();
-      ImGui::TableNextColumn(); ImGui::TextUnformatted(name);
-      ImGui::TableNextColumn(); ImGui::Text("%d", a);
-      ImGui::TableNextColumn(); ImGui::Text("%d", b);
+      ImGui::TableNextColumn();
+      ImGui::TextUnformatted(name);
+      ImGui::TableNextColumn();
+      ImGui::Text("%d", a);
+      ImGui::TableNextColumn();
+      ImGui::Text("%d", b);
     };
-    ImGui::TableSetupColumn(""); ImGui::TableSetupColumn("home"); ImGui::TableSetupColumn("away");
+    ImGui::TableSetupColumn("");
+    ImGui::TableSetupColumn("home");
+    ImGui::TableSetupColumn("away");
     ImGui::TableHeadersRow();
     row("goals", s.stats.goals[0], s.stats.goals[1]);
     row("shots", s.stats.shots[0], s.stats.shots[1]);
@@ -286,10 +308,13 @@ void Viewer::drawControlPanel() {
     row("possession %", 100 * s.stats.possession[0] / poss, 100 * s.stats.possession[1] / poss);
     ImGui::EndTable();
   }
-  ImGui::Checkbox("states", &layers_.labels); ImGui::SameLine();
-  ImGui::Checkbox("targets", &layers_.targets); ImGui::SameLine();
+  ImGui::Checkbox("states", &layers_.labels);
+  ImGui::SameLine();
+  ImGui::Checkbox("targets", &layers_.targets);
+  ImGui::SameLine();
   ImGui::Checkbox("ball path", &layers_.prediction);
-  ImGui::Checkbox("pitch control", &layers_.control); ImGui::SameLine();
+  ImGui::Checkbox("pitch control", &layers_.control);
+  ImGui::SameLine();
   ImGui::Checkbox("passes", &layers_.passes);
 }
 
@@ -325,8 +350,9 @@ void Viewer::drawKeeperPanel() {
   const BtTrace& tr = match_->debug(team).keeper;
   for (int i = 0; i < tr.n; ++i) {
     const BtNode& n = tr.nodes[static_cast<std::size_t>(i)];
-    const ImVec4 col = n.status == 'S' ? ImVec4(0.62f, 0.90f, 0.63f, 1.0f) : n.status == 'F' ? ImVec4(0.85f, 0.45f, 0.45f, 1.0f)
-                                                                                           : ImVec4(0.6f, 0.6f, 0.6f, 1.0f);
+    const ImVec4 col = n.status == 'S'   ? ImVec4(0.62f, 0.90f, 0.63f, 1.0f)
+                       : n.status == 'F' ? ImVec4(0.85f, 0.45f, 0.45f, 1.0f)
+                                         : ImVec4(0.6f, 0.6f, 0.6f, 1.0f);
     ImGui::Dummy({static_cast<float>(n.depth) * 16.0f, 0.0f});
     ImGui::SameLine();
     ImGui::TextColored(col, "%s %s", n.status == 'S' ? "ok  " : n.status == 'F' ? "fail" : "    ", n.name);
@@ -342,4 +368,4 @@ void Viewer::drawEventsPanel() {
   }
 }
 
-}  // namespace masim::viewer
+}   // namespace masim::viewer

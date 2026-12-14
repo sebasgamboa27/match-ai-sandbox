@@ -9,8 +9,8 @@ namespace masim {
 class Hasher {
  public:
   constexpr Hasher& u64(std::uint64_t v) {
-    for (int i = 0; i < 8; ++i) {
-      h_ ^= (v >> (8 * i)) & 0xffu;
+    for (unsigned i = 0; i < 8u; ++i) {
+      h_ ^= (v >> (8u * i)) & 0xffu;
       h_ *= 0x100000001b3ULL;
     }
     return *this;
@@ -23,4 +23,4 @@ class Hasher {
   std::uint64_t h_ = 0xcbf29ce484222325ULL;
 };
 
-}  // namespace masim
+}   // namespace masim

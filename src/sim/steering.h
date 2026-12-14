@@ -19,7 +19,7 @@ void integrate(Player& p, Vec2 desired, Vec2 push);
 /// Where and when `p` can first reach the ball if it keeps rolling/flying freely.
 struct Intercept {
   Vec2 point{};
-  int ticks = 0;     // ticks from now
+  int ticks = 0;   // ticks from now
   bool reachable = false;
 };
 Intercept interceptBall(const Player& p, const Vec3* predicted, int count);
@@ -27,4 +27,4 @@ Intercept interceptBall(const Player& p, const Vec3* predicted, int count);
 /// Time (s) for a player to run to `point` at top speed (straight line, ignores turning).
 double timeToReach(const Player& p, Vec2 point);
 
-}  // namespace masim
+}   // namespace masim

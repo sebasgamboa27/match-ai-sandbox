@@ -12,7 +12,7 @@ double segDist(Vec2 p, Vec2 a, Vec2 b) {
   const double t = l2 > 0.0 ? dm::clamp(dot(p - a, ab) / l2, 0.0, 1.0) : 0.0;
   return dist(p, a + ab * t);
 }
-}  // namespace
+}   // namespace
 
 // Deliberately flat: every rule for every player in one function, decided top to bottom.
 // It works, but adding a behaviour means threading another branch through all of it, nothing
@@ -27,7 +27,10 @@ void FlatBrain::decide(const MatchState& s, int team, std::array<Intent, kPerTea
     double bd = 1e9;
     for (int j = 1; j < kPerTeam; ++j) {
       const double d = dist(v.mine(j).pos, v.ball());
-      if (d < bd && v.mine(j).id != chaser) { bd = d; presser = v.mine(j).id; }
+      if (d < bd && v.mine(j).id != chaser) {
+        bd = d;
+        presser = v.mine(j).id;
+      }
     }
     if (bd > 25.0) presser = -1;
   }
@@ -49,7 +52,10 @@ void FlatBrain::decide(const MatchState& s, int team, std::array<Intent, kPerTea
           const Player& m = v.mine(j);
           if (v.nearestOpponentDist(m.pos) < 8.0) continue;
           const double d = dist(m.pos, p.pos);
-          if (d < bd) { bd = d; best = j; }
+          if (d < bd) {
+            bd = d;
+            best = j;
+          }
         }
         if (best >= 0) {
           in.action = Action::Pass;
@@ -109,10 +115,16 @@ void FlatBrain::decide(const MatchState& s, int team, std::array<Intent, kPerTea
           for (int k = 0; k < kPerTeam; ++k) lane = dm::min(lane, segDist(v.theirsAt(k).pos, p.pos, m.pos));
           const bool clear = lane > 2.5;
           double score = v.progress(m.pos) - v.progress(p.pos);
-          if (clear) score += 10.0;
-          else score -= 20.0;
+          if (clear)
+            score += 10.0;
+          else
+            score -= 20.0;
           if (d > 30.0) score -= 5.0;
-          if (score > bestScore) { bestScore = score; best = j; bestClear = clear; }
+          if (score > bestScore) {
+            bestScore = score;
+            best = j;
+            bestClear = clear;
+          }
         }
         if (best >= 0 && bestScore > 5.0) {
           const Player& m = v.mine(best);
@@ -165,7 +177,10 @@ void FlatBrain::decide(const MatchState& s, int team, std::array<Intent, kPerTea
         const Player& o = v.theirsAt(k);
         if (v.progress(o.pos) > 52.5) continue;
         const double d = dist(o.pos, in.target);
-        if (d < bd) { bd = d; best = k; }
+        if (d < bd) {
+          bd = d;
+          best = k;
+        }
       }
       if (best >= 0) {
         const Player& o = v.theirsAt(best);
@@ -186,4 +201,4 @@ void FlatBrain::decide(const MatchState& s, int team, std::array<Intent, kPerTea
   }
 }
 
-}  // namespace masim
+}   // namespace masim

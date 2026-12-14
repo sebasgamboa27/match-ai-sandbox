@@ -22,7 +22,8 @@ struct PlayerDebug {
   std::array<OptionScore, 8> options{};
   int nOptions = 0;
   void add(const char* label, double score) {
-    if (nOptions < static_cast<int>(options.size())) options[static_cast<std::size_t>(nOptions++)] = {label, static_cast<float>(score)};
+    if (nOptions < static_cast<int>(options.size()))
+      options[static_cast<std::size_t>(nOptions++)] = {label, static_cast<float>(score)};
   }
 };
 struct BtNode {
@@ -52,4 +53,4 @@ class Brain {
   virtual void decide(const MatchState& s, int team, std::array<Intent, kPerTeam>& out, TeamDebug& dbg) const = 0;
 };
 
-}  // namespace masim
+}   // namespace masim

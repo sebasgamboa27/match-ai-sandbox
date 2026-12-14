@@ -16,4 +16,4 @@ inline double bump(double x, double lo, double peak, double hi) {
   return x <= peak ? smooth(rise(x, lo, peak)) : smooth(1.0 - rise(x, peak, hi));
 }
 
-}  // namespace masim::curve
+}   // namespace masim::curve

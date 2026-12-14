@@ -52,8 +52,22 @@ int predictBall(const Ball& b, int ticks, Vec3* out) {
 }
 
 double groundPassSpeed(double distance, double arrive) {
-  // v0^2 = v1^2 + 2 a d  (rolling resistance only; drag is small at pass speeds)
-  return dm::sqrt(arrive * arrive + 2.0 * kRollDecel * distance) * 1.04;
+  // Rolling deceleration is a + k v^2, so v^2 along the ground obeys d(v^2)/ds = -2 (a + k v^2):
+  //   v^2(s) = (v0^2 + a/k) e^(-2 k s) - a/k   =>   v0^2 = (v1^2 + a/k) e^(2 k s) - a/k
+  const double ak = kRollDecel / kAirDrag;
+  return dm::sqrt((arrive * arrive + ak) * dm::exp(2.0 * kAirDrag * distance) - ak);
 }
 
-}  // namespace masim
+double rollTime(double v0, double distance) {
+  // step the same model stepBall() uses, so the estimate matches the real ball exactly
+  double v = v0, s = 0.0;
+  for (int i = 1; i <= 10 * kHz; ++i) {
+    v = dm::max(0.0, v - kRollDecel * kDt - kAirDrag * v * v * kDt);
+    s += v * kDt;
+    if (s >= distance) return static_cast<double>(i) * kDt;
+    if (v <= 0.0) break;
+  }
+  return 1e9;
+}
+
+}   // namespace masim

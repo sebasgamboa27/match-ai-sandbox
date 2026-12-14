@@ -20,7 +20,7 @@ std::uint64_t run(std::uint64_t seed, int ticks, const Brain* home = &kUtility, 
   }
   return m.hash();
 }
-}  // namespace
+}   // namespace
 
 TEST_CASE("two runs of the same seed stay identical tick by tick") {
   Match a(7, &kUtility, &kUtility), b(7, &kUtility, &kUtility);
@@ -46,17 +46,15 @@ TEST_CASE("snapshot + restore + re-simulate equals running straight through") {
   REQUIRE(resumed.state() == straight.state());
 }
 
-TEST_CASE("different seeds give different matches") {
-  REQUIRE(run(1, 1800) != run(2, 1800));
-}
+TEST_CASE("different seeds give different matches") { REQUIRE(run(1, 1800) != run(2, 1800)); }
 
 // Golden hashes after one minute of match time. Produced on macOS arm64 (Apple Clang); CI checks
 // them with GCC and Clang on Linux x86-64, MSVC on Windows and Clang on macOS. If a deliberate
 // sim change moves them, update them here; if they move on one platform only, something in the
 // sim stopped being deterministic (see docs/determinism.md).
 TEST_CASE("golden hashes") {
-  CHECK(run(1, 3600) == 0xf2eb77d8450ad3f5ULL);
-  CHECK(run(2, 3600) == 0xeadc7e4e4136dbd8ULL);
-  CHECK(run(3, 3600) == 0x1b98de37582b01e4ULL);
-  CHECK(run(4, 3600, &kUtility, &kFlat) == 0xce85f82d9dbe3861ULL);
+  CHECK(run(1, 3600) == 0x89e4cace61963d45ULL);
+  CHECK(run(2, 3600) == 0xaec45655f3cf76adULL);
+  CHECK(run(3, 3600) == 0x340b59a78a044c60ULL);
+  CHECK(run(4, 3600, &kUtility, &kFlat) == 0xe60c99247bd37dccULL);
 }

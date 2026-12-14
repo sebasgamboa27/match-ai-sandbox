@@ -4,13 +4,6 @@
 
 namespace masim {
 
-double rollTime(double v0, double s) {
-  // s = v0 t - a t^2 / 2  =>  t = (v0 - sqrt(v0^2 - 2 a s)) / a
-  const double disc = v0 * v0 - 2.0 * kRollDecel * s;
-  if (disc < 0.0) return 1e9;
-  return (v0 - dm::sqrt(disc)) / kRollDecel;
-}
-
 double segDist(Vec2 p, Vec2 a, Vec2 b) {
   const Vec2 ab = b - a;
   const double l2 = len2(ab);
@@ -95,4 +88,4 @@ double spaceAhead(const View& v, const Player& p) {
   return best;
 }
 
-}  // namespace masim
+}   // namespace masim

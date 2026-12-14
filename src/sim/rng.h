@@ -52,4 +52,4 @@ constexpr std::uint64_t mixSeed(std::uint64_t a, std::uint64_t b, std::uint64_t 
   return z ^ (z >> 31u);
 }
 
-}  // namespace masim
+}   // namespace masim

@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -29,18 +30,29 @@ struct App {
   masim::viewer::Viewer* viewer = nullptr;
   Uint64 last = 0;
   bool running = true;
-  int capture = 0;       // frames still to capture
+  int capture = 0;   // frames still to capture
   int captured = 0;
   int every = 4;
   std::string out;
 };
+
+long long parseInt(const char* s) {
+  char* end = nullptr;
+  const long long v = std::strtoll(s, &end, 10);
+  if (end == s || *end != '\0') {
+    std::fprintf(stderr, "expected a number, got '%s'\n", s);
+    std::exit(2);
+  }
+  return v;
+}
 
 void writePpm(const std::string& path, int w, int h, const std::vector<unsigned char>& rgba) {
   FILE* f = std::fopen(path.c_str(), "wb");
   if (!f) return;
   std::fprintf(f, "P6\n%d %d\n255\n", w, h);
   for (int y = h - 1; y >= 0; --y) {   // OpenGL rows are bottom-up
-    for (int x = 0; x < w; ++x) std::fwrite(&rgba[static_cast<std::size_t>((y * w + x) * 4)], 1, 3, f);
+    for (int x = 0; x < w; ++x)
+      std::fwrite(&rgba[(static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)) * 4u], 1, 3, f);
   }
   std::fclose(f);
 }
@@ -56,8 +68,10 @@ void frame(void* arg) {
   const Uint64 now = SDL_GetPerformanceCounter();
   const double dt = static_cast<double>(now - app.last) / static_cast<double>(SDL_GetPerformanceFrequency());
   app.last = now;
-  if (app.capture > 0) app.viewer->advance(app.every);   // fixed steps: frames don't depend on real time
-  else app.viewer->update(dt > 0.1 ? 0.1 : dt);
+  if (app.capture > 0)
+    app.viewer->advance(app.every);   // fixed steps: frames don't depend on real time
+  else
+    app.viewer->update(dt > 0.1 ? 0.1 : dt);
 
   ImGui_ImplOpenGL3_NewFrame();
   ImGui_ImplSDL2_NewFrame();
@@ -106,9 +120,9 @@ void style() {
   c[ImGuiCol_TableRowBgAlt] = ImVec4(1.0f, 1.0f, 1.0f, 0.03f);
 }
 
-}  // namespace
+}   // namespace
 
-int main(int argc, char** argv) {
+int run(int argc, char** argv) {
   std::uint64_t seed = 1;
   App app;
   int width = 1600, height = 900;
@@ -116,13 +130,21 @@ int main(int argc, char** argv) {
   bool control = false;
   for (int i = 1; i < argc; ++i) {
     auto next = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
-    if (!std::strcmp(argv[i], "--seed")) seed = std::strtoull(next(), nullptr, 10);
-    else if (!std::strcmp(argv[i], "--capture")) app.capture = std::atoi(next());
-    else if (!std::strcmp(argv[i], "--every")) app.every = std::atoi(next());
-    else if (!std::strcmp(argv[i], "--out")) app.out = next();
-    else if (!std::strcmp(argv[i], "--size")) { width = std::atoi(next()); height = std::atoi(next()); }
-    else if (!std::strcmp(argv[i], "--select")) select = std::atoi(next());
-    else if (!std::strcmp(argv[i], "--control")) control = true;
+    if (!std::strcmp(argv[i], "--seed"))
+      seed = static_cast<std::uint64_t>(parseInt(next()));
+    else if (!std::strcmp(argv[i], "--capture"))
+      app.capture = static_cast<int>(parseInt(next()));
+    else if (!std::strcmp(argv[i], "--every"))
+      app.every = static_cast<int>(parseInt(next()));
+    else if (!std::strcmp(argv[i], "--out"))
+      app.out = next();
+    else if (!std::strcmp(argv[i], "--size")) {
+      width = static_cast<int>(parseInt(next()));
+      height = static_cast<int>(parseInt(next()));
+    } else if (!std::strcmp(argv[i], "--select"))
+      select = static_cast<int>(parseInt(next()));
+    else if (!std::strcmp(argv[i], "--control"))
+      control = true;
   }
   if (app.capture > 0 && app.out.empty()) app.out = ".";
 
@@ -178,4 +200,13 @@ int main(int argc, char** argv) {
   SDL_DestroyWindow(app.window);
   SDL_Quit();
   return 0;
+}
+
+int main(int argc, char** argv) {
+  try {
+    return run(argc, argv);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "masim_viewer: %s\n", e.what());
+    return 1;
+  }
 }

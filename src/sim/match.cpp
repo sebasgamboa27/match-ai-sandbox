@@ -22,7 +22,7 @@ bool inOwnBox(int team, Vec2 at) {
 
 std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 
-}  // namespace
+}   // namespace
 
 const char* eventName(EventType t) {
   switch (t) {
@@ -270,7 +270,10 @@ void Match::control() {
     const double hmax = keeper ? 2.5 : kControlHeight;
     if (b.pos.z > hmax || speed > (keeper ? 35.0 : kControlMaxSpeed)) continue;
     const double d = dist(p.pos, b.pos.xy());
-    if (d <= r && d < bestD) { bestD = d; best = p.id; }
+    if (d <= r && d < bestD) {
+      bestD = d;
+      best = p.id;
+    }
   }
   if (best < 0) return;
   Player& p = s_.players[idx(best)];
@@ -324,11 +327,11 @@ void Match::checkOut() {
     if (b.lastTeam == defending) {   // corner
       s_.restartTeam = 1 - defending;
       b.pos = {at.x < 0.0 ? 0.5 : kPitchLength - 0.5, at.y < 34.0 ? 0.5 : kPitchWidth - 0.5, 0.0};
-    } else {                         // goal kick
+    } else {   // goal kick
       s_.restartTeam = defending;
       b.pos = {at.x < 0.0 ? 5.5 : kPitchLength - 5.5, 34.0, 0.0};
     }
-  } else {                           // throw-in (taken as a pass from the touchline)
+  } else {   // throw-in (taken as a pass from the touchline)
     s_.restartTeam = 1 - b.lastTeam;
     b.pos = {dm::clamp(at.x, 0.5, kPitchLength - 0.5), at.y < 0.0 ? 0.3 : kPitchWidth - 0.3, 0.0};
   }
@@ -344,11 +347,26 @@ std::vector<Event> Match::drainEvents() {
 
 std::uint64_t Match::hash() const {
   Hasher h;
-  h.i64(s_.tick).i64(static_cast<int>(s_.phase)).i64(s_.phaseUntil).i64(s_.kickoffTeam).i64(s_.restartTeam)
-      .i64(s_.possessionTeam).i64(s_.ownSince).u64(s_.rng.state());
+  h.i64(s_.tick)
+      .i64(static_cast<int>(s_.phase))
+      .i64(s_.phaseUntil)
+      .i64(s_.kickoffTeam)
+      .i64(s_.restartTeam)
+      .i64(s_.possessionTeam)
+      .i64(s_.ownSince)
+      .u64(s_.rng.state());
   for (const Player& p : s_.players) {
-    h.f64(p.pos.x).f64(p.pos.y).f64(p.vel.x).f64(p.vel.y).f64(p.facing.x).f64(p.facing.y)
-        .i64(p.cooldown).i64(p.state).i64(p.ref).f64(p.intent.target.x).f64(p.intent.target.y)
+    h.f64(p.pos.x)
+        .f64(p.pos.y)
+        .f64(p.vel.x)
+        .f64(p.vel.y)
+        .f64(p.facing.x)
+        .f64(p.facing.y)
+        .i64(p.cooldown)
+        .i64(p.state)
+        .i64(p.ref)
+        .f64(p.intent.target.x)
+        .f64(p.intent.target.y)
         .i64(static_cast<int>(p.intent.action));
   }
   const Ball& b = s_.ball;
@@ -359,4 +377,4 @@ std::uint64_t Match::hash() const {
   return h.value();
 }
 
-}  // namespace masim
+}   // namespace masim

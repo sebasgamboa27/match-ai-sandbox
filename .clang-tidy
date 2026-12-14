@@ -1,0 +1,23 @@
+# clang-tidy 18+. Run: clang-tidy -p build src/**/*.cpp apps/cli/main.cpp
+Checks: >
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  performance-*,
+  -performance-enum-size,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-equals-default,
+  modernize-use-emplace,
+  readability-redundant-*,
+  readability-misleading-indentation,
+  readability-container-size-empty,
+  readability-else-after-return,
+  misc-redundant-expression,
+  misc-unused-using-decls,
+  misc-definitions-in-headers,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-pro-type-member-init
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(src|apps)/.*'

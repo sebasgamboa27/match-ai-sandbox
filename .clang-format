@@ -1,0 +1,13 @@
+# clang-format 18+. CI fails if `clang-format --dry-run --Werror` finds anything.
+BasedOnStyle: Google
+ColumnLimit: 130
+IndentWidth: 2
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+SpacesBeforeTrailingComments: 3
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Preserve

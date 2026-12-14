@@ -44,4 +44,4 @@ Intercept interceptBall(const Player& p, const Vec3* predicted, int count) {
   return {predicted[count - 1].xy(), count, false};
 }
 
-}  // namespace masim
+}   // namespace masim

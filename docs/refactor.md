@@ -66,8 +66,8 @@ Averages over seeds 1–12, ten minutes of match time each (`masim --home A --aw
 
 | | Pass completion | Shots / 10 min | On target | Possession |
 |---|---|---|---|---|
-| flat vs flat | 62% / 59% | 0.8 / 1.2 | 0.6 / 0.9 | 52 / 48 |
-| utility vs utility | 86% / 86% | 4.9 / 5.3 | 3.6 / 4.5 | 52 / 48 |
-| **utility vs flat** | **87%** / 62% | **7.6** / 0.5 | 6.8 / 0.3 | **90** / 10 |
+| flat vs flat | 63% / 62% | 0.1 / 0.4 | 0.1 / 0.4 | 51 / 49 |
+| utility vs utility | 87% / 84% | 6.2 / 4.3 | 4.6 / 3.9 | 53 / 47 |
+| **utility vs flat** | **86%** / 66% | **8.0** / 0.3 | 6.2 / 0.3 | **87** / 13 |
 
-Utility beat flat 1.6–0.0 on average in the head-to-head.
+Utility beat flat 2.7–0.0 on average in the head-to-head. `tools/batch.py` reproduces this over as many seeds as you like.
