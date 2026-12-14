@@ -1,0 +1,76 @@
+# Builds and tests on four compiler/OS combinations, then checks they all simulate the
+# exact same matches: every job writes a state hash every 5 s of five seeded matches, and the
+# compare job fails if any platform disagrees with the others.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-gcc,    os: ubuntu-latest,  cc: gcc,   cxx: g++ }
+          - { name: linux-clang,  os: ubuntu-latest,  cc: clang, cxx: clang++ }
+          - { name: windows-msvc, os: windows-latest }
+          - { name: macos-clang,  os: macos-latest }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configure
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.cxx }}" ]; then export CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_VIEWER=OFF -DMASIM_WERROR=ON
+      - name: Build
+        run: cmake --build build --config Release -j 4
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Hash trace
+        shell: bash
+        run: |
+          BIN=build/masim
+          [ -f build/Release/masim.exe ] && BIN=build/Release/masim.exe
+          for s in 1 2 3 4 5; do
+            "$BIN" --seed "$s" --ticks 7200 --hash-every 300 | tr -d '\r' | grep -v '^{' | sed "s/^/seed $s tick /"
+          done > hashes-${{ matrix.name }}.txt
+          wc -l hashes-${{ matrix.name }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hashes-${{ matrix.name }}
+          path: hashes-${{ matrix.name }}.txt
+
+  compare:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: hashes
+          merge-multiple: true
+      - name: Same hashes on every platform
+        run: |
+          cd hashes
+          ref=$(ls | head -1)
+          fail=0
+          for f in *; do
+            if ! cmp -s "$ref" "$f"; then
+              echo "::error::$f differs from $ref"
+              diff "$ref" "$f" | head -20
+              fail=1
+            fi
+          done
+          [ "$fail" = 0 ] && echo "All $(ls | wc -l) platforms produced identical hashes at $(wc -l < "$ref") checkpoints."
+          exit $fail
+
+  viewer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libgl1-mesa-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMASIM_BUILD_TESTS=OFF
+      - run: cmake --build build -j 4 --target masim_viewer

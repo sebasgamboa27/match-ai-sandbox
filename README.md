@@ -32,6 +32,14 @@ cmake --build build -j
 - Pause, single-step, 0.25×–4× speed, and a replay scrubber. Scrubbing restores the nearest snapshot (every 5 s) and re-simulates, which only works because the sim is deterministic.
 - `--capture N --every K --out dir` renders N frames, K ticks apart, to PPM files (for GIFs) and quits.
 
+## Tests
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+CI builds with GCC and Clang (Linux), MSVC (Windows) and Apple Clang (macOS), runs the tests, then checks that all four simulate the same five matches to the same state hash every 5 s.
+
 ## What's in it
 
 - **Fixed timestep:** `Match::step()` advances exactly 1/60 s. Brains decide every 15 ticks, and straight away after a change of possession.
@@ -46,7 +54,7 @@ cmake --build build -j
 1. Core sim (fixed tick, physics, steering, shape) and a headless runner ✅
 2. Agent AI: flat `decide()`, then a refactor into state machines, utility scoring and a goalkeeper behaviour tree ✅ ([write-up](docs/refactor.md))
 3. Debug viewer (Dear ImGui) ✅
-4. Determinism across compilers and OSes, checked in CI
+4. Determinism across compilers and OSes, checked in CI ✅ ([how](docs/determinism.md))
 5. Tests, sanitizers, static analysis, formatting
 6. WebAssembly build and a batch-run statistics script
 7. Write-up
